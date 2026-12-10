@@ -12,7 +12,7 @@ class MyClass {
 }
 ```
 
-Dispatches `__get`, `__set`, `__isset`, `__unset`, and `__call` to handlers sorted by priority (highest first). If a handler throws `MagicNotHandledException`, the chain continues to the next handler. If all handlers throw, falls back to parent magic methods or triggers a PHP warning/error.
+Dispatches `__get`, `__set`, `__isset`, `__unset`, and `__call` to handlers sorted by priority (highest first). If a handler throws `MagicNotHandledException`, the chain continues to the next handler. If all handlers throw, falls back to parent magic methods; without one, `__get`, `__set` and `__unset` trigger a PHP warning, `__isset` returns `false` and `__call` throws `BadMethodCallException`.
 
 `__isset` has one more step: with no `#[MagicIsset]` handler answering, it asks the `#[MagicGetter]` ones and reports the property as set when a getter returns a non-null value. A trait exposing a value for reading has therefore nothing more to declare — which matters because `$object->property ?? null`, written outside the trait, calls `__isset` first and never reaches `__get` when it answers false.
 
@@ -28,9 +28,9 @@ Provides `MagicExtend` discovery and chain execution. Used by traits that need t
 
 Pre-wired bridge for Yii3 ActiveRecord. Wraps AR operations through the `MagicExtend` chain:
 
-- `propertyValuesInternal()` — called on save
+- `propertyValuesInternal()` — called each time the property values are read: `get()`, `propertyValues()`, change detection, hence on save
 - `populateRecord(array|object $row)` — called on load from DB
-- `populateProperty(string $name, mixed $value)` — called for each column on load
+- `populateProperty(string $name, mixed $value)` — called for each column on load, and by `set()`, `populateProperties()`, `updateCounters()` and `refresh()`
 - `refreshInternal()` — called on `refresh()`
 - `deleteInternal()` — called on `delete()`
 
@@ -104,4 +104,4 @@ protected function getFromA(string $name): mixed {
 1. Handlers discovered via reflection (cached per class)
 2. Sorted by priority DESC (`MagicExtend` handlers tie-break alphabetically by method name)
 3. First handler that doesn't throw `MagicNotHandledException` wins
-4. If all throw → fallback to parent magic method or PHP warning/error
+4. If all throw → fallback to parent magic method, otherwise a PHP warning (`__get`, `__set`, `__unset`), `false` (`__isset`) or `BadMethodCallException` (`__call`)

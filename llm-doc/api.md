@@ -42,9 +42,9 @@
 | Method | Parent has the magic method | Parent does not (measured) |
 |---|---|---|
 | `__get` | `parent::__get()` | `E_USER_WARNING` `Undefined property: X::$name`, returns `null` |
-| `__isset` | `parent::__isset()` | same warning, returns `false` (a plain `isset()` triggers the warning) |
-| `__set` | `parent::__set()` | warning then `$this->$name = $value`: creates a dynamic property (deprecated in 8.2) or **writes a protected property from outside** |
-| `__unset` | `parent::__unset()` | warning then `unset($this->$name)` |
+| `__isset` | `parent::__isset()` | no warning, returns `false` (`MagicComposeTrait.php:177-181`) |
+| `__set` | `parent::__set()` | same warning as `__get`, nothing is assigned (`MagicComposeTrait.php:146`) |
+| `__unset` | `parent::__unset()` | same warning as `__get`, nothing is unset (`MagicComposeTrait.php:202`) |
 | `__call` | `parent::__call()` | `BadMethodCallException` `Call to undefined method X::name()` |
 
 ## `MagicExtend` chain
