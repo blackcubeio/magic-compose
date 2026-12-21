@@ -10,4 +10,4 @@ composer require blackcube/magic-compose
 
 ## Optional
 
-- `yiisoft/active-record ^1.0` — required for `MagicComposeActiveRecordTrait`
+- `yiisoft/active-record ^1.1` — required for `MagicComposeActiveRecordTrait`
