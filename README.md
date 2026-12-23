@@ -124,7 +124,7 @@ Pre-wired methods: `propertyValuesInternal`, `refreshInternal`, `populatePropert
 1. Handlers discovered via reflection (cached)
 2. Sorted by priority DESC
 3. First handler that doesn't throw `MagicNotHandledException` wins
-4. If all throw → fallback to parent or PHP error
+4. If all throw → fallback to parent, otherwise a PHP warning (`__get`, `__set`, `__unset`), `false` (`__isset`) or `BadMethodCallException` (`__call`)
 
 ## License
 
